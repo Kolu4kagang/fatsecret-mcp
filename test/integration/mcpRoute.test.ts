@@ -97,7 +97,7 @@ describe("POST /api/mcp auth", () => {
 });
 
 describe("POST /api/mcp tools/list", () => {
-  it("lists all 17 tools", async () => {
+  it("lists all 18 tools", async () => {
     const { json } = await callMcp({ jsonrpc: "2.0", id: 1, method: "tools/list" }, AUTH_HEADER);
     const names = json.result.tools.map((t: { name: string }) => t.name).sort();
     expect(names).toEqual(
@@ -117,6 +117,7 @@ describe("POST /api/mcp tools/list", () => {
         "get_weight_history",
         "search_foods",
         "search_recipes",
+        "send_telegram_message",
         "update_food_diary_entry",
         "update_weight",
       ].sort()

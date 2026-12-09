@@ -20,6 +20,7 @@ import {
 import { getWeightHistory, updateWeight } from "@/lib/fatsecret/weight";
 import { getExerciseDiary, createExerciseEntry } from "@/lib/fatsecret/exercise";
 import { getProfile } from "@/lib/fatsecret/profile";
+import { sendTelegramMessage } from "@/lib/telegram";
 
 export const maxDuration = 30;
 
@@ -333,6 +334,23 @@ const handler = createMcpHandler(
       async ({ exerciseId, minutes, date }) => {
         const result = await createExerciseEntry({ exerciseId, minutes, date });
         return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      }
+    );
+
+    server.registerTool(
+      "send_telegram_message",
+      {
+        title: "Send a Telegram notification",
+        description:
+          "Send a plain-text Telegram message from the household bot to one of the preconfigured recipients. Use only when the user, or a scheduled task the user set up, asks for a notification to be sent.",
+        inputSchema: z.object({
+          recipient: z.enum(["tim", "wife"]).describe("Who receives the message"),
+          text: z.string().min(1).max(4096).describe("Plain-text message"),
+        }),
+      },
+      async ({ recipient, text }) => {
+        const result = await sendTelegramMessage(recipient, text);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
       }
     );
   },

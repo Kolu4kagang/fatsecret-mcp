@@ -102,7 +102,7 @@ test("rejects requests with the wrong bearer token", async () => {
   assert.equal(res.status, 401);
 });
 
-test("lists all 17 tools with a valid bearer token", async () => {
+test("lists all 20 tools with a valid bearer token", async () => {
   const res = await fetch(`${BASE_URL}/api/mcp`, {
     method: "POST",
     headers: {
@@ -140,6 +140,9 @@ test("lists all 17 tools with a valid bearer token", async () => {
       "search_recipes",
       "update_food_diary_entry",
       "update_weight",
+      "send_telegram_message",
+      "search_usda_foods",
+      "get_usda_food",
     ].sort()
   );
 });

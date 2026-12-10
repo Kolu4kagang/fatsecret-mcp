@@ -73,6 +73,8 @@ This is intentionally a simple "alert on every failure" design, not threshold/ra
 | `delete_food_diary_entry` | write | OAuth1 (user) | Delete a diary entry |
 | `update_weight` | write | OAuth1 (user) | Log/update a weight entry — possibly Premier-only |
 | `create_exercise_entry` | write | OAuth1 (user) | Log an exercise entry |
+| `search_usda_foods` | read | `USDA_API_KEY` | Search USDA FoodData Central generic foods — not yet verified live |
+| `get_usda_food` | read | `USDA_API_KEY` | Nutrient values per 100 g for one food — not yet verified live |
 
 ### Write tools are dry-run by default
 
@@ -274,6 +276,7 @@ CI never touches real FatSecret data, and — per "What's unverified" above — 
 | `FIXIE_URL` | Optional. Fixed-IP HTTP proxy URL (`http://fixie:<password>@<host>:<port>`) for the OAuth2 token fetch and every Signed Request call — required on Vercel, since it has no fixed outbound IP by default. See "Fixed outbound IP for Vercel" above. Leave unset for local development. |
 | `FATSECRET_CONSUMER_KEY` / `FATSECRET_CONSUMER_SECRET` | OAuth 1.0 Consumer Key/Secret — signs both the one-time setup script and every Signed & Delegated call |
 | `FATSECRET_ACCESS_TOKEN` / `FATSECRET_ACCESS_TOKEN_SECRET` | OAuth 1.0 access token/secret for *your* FatSecret account — obtained via `npm run fatsecret:oauth-setup` (Phase 3) |
+| `USDA_API_KEY` | Optional. Free key for the two USDA tools — https://fdc.nal.usda.gov/api-key-signup.html |
 | `MCP_BEARER_TOKEN` | Shared secret this server requires on every request, and the access_token our OAuth flow issues |
 | `OAUTH_CLIENT_ID` / `OAUTH_CLIENT_SECRET` | Credentials for this server's own minimal OAuth authorization server |
 | `OAUTH_ALLOWED_REDIRECT_HOSTS` | Optional. Comma-separated allowlist for `/api/oauth/authorize`'s `redirect_uri`. Defaults to `claude.ai,claude.com` |

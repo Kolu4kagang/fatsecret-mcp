@@ -94,12 +94,100 @@ describe("getFoodDiary", () => {
         potassiumMg: 422,
         fiberG: 2.6,
         sugarG: null,
-        vitaminAMcg: null,
-        vitaminCMg: null,
-        calciumMg: null,
-        ironMg: null,
+        vitaminAPercentDv: null,
+        vitaminCPercentDv: null,
+        calciumPercentDv: null,
+        ironPercentDv: null,
       },
     ]);
+  });
+
+  it("maps every optional nutrient from its own source key", async () => {
+    stubApi(
+      () =>
+        new Response(
+          JSON.stringify({
+            food_entries: {
+              food_entry: {
+                food_entry_id: "1002",
+                saturated_fat: "1.1",
+                polyunsaturated_fat: "2.2",
+                monounsaturated_fat: "3.3",
+                cholesterol: "44",
+                sodium: "55",
+                potassium: "66",
+                fiber: "7.7",
+                sugar: "8.8",
+                vitamin_a: "28",
+                vitamin_c: "8",
+                calcium: "6",
+                iron: "10",
+              },
+            },
+          }),
+          { status: 200 }
+        )
+    );
+
+    const [entry] = (await getFoodDiary("2026-08-17")).entries;
+    expect(entry).toMatchObject({
+      saturatedFatG: 1.1,
+      polyunsaturatedFatG: 2.2,
+      monounsaturatedFatG: 3.3,
+      cholesterolMg: 44,
+      sodiumMg: 55,
+      potassiumMg: 66,
+      fiberG: 7.7,
+      sugarG: 8.8,
+      vitaminAPercentDv: 28,
+      vitaminCPercentDv: 8,
+      calciumPercentDv: 6,
+      ironPercentDv: 10,
+    });
+  });
+
+  it("reports empty-string nutrients as null, not zero", async () => {
+    stubApi(
+      () =>
+        new Response(
+          JSON.stringify({
+            food_entries: {
+              food_entry: {
+                food_entry_id: "1002",
+                saturated_fat: "",
+                polyunsaturated_fat: "",
+                monounsaturated_fat: "",
+                cholesterol: "",
+                sodium: "",
+                potassium: "",
+                fiber: "",
+                sugar: "",
+                vitamin_a: "",
+                vitamin_c: "",
+                calcium: "",
+                iron: "",
+              },
+            },
+          }),
+          { status: 200 }
+        )
+    );
+
+    const [entry] = (await getFoodDiary("2026-08-17")).entries;
+    expect(entry).toMatchObject({
+      saturatedFatG: null,
+      polyunsaturatedFatG: null,
+      monounsaturatedFatG: null,
+      cholesterolMg: null,
+      sodiumMg: null,
+      potassiumMg: null,
+      fiberG: null,
+      sugarG: null,
+      vitaminAPercentDv: null,
+      vitaminCPercentDv: null,
+      calciumPercentDv: null,
+      ironPercentDv: null,
+    });
   });
 });
 

@@ -73,6 +73,9 @@ This is intentionally a simple "alert on every failure" design, not threshold/ra
 | `delete_food_diary_entry` | write | OAuth1 (user) | Delete a diary entry |
 | `update_weight` | write | OAuth1 (user) | Log/update a weight entry — possibly Premier-only |
 | `create_exercise_entry` | write | OAuth1 (user) | Log an exercise entry |
+| `send_telegram_message` | send | `TELEGRAM_BOT_TOKEN` + chat IDs | Send a plain-text Telegram message to a preconfigured recipient (no `confirm` step) |
+| `search_usda_foods` | read | `USDA_API_KEY` | Search USDA FoodData Central generic foods — not yet verified live |
+| `get_usda_food` | read | `USDA_API_KEY` | Nutrient values per 100 g for one food — not yet verified live |
 
 ### Write tools are dry-run by default
 
@@ -137,7 +140,7 @@ curl -X POST http://localhost:3000/api/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-Should return the 17 tools above. A request with a missing/wrong token should get `401`.
+Should return the 20 tools above. A request with a missing/wrong token should get `401`.
 
 ## Phase 3: one-time 3-legged OAuth1 setup
 
@@ -207,7 +210,7 @@ npm run test:e2e     # starts a real `next start` server and hits it over real H
 
 - **Unit** (`lib/**/*.test.ts`): bearer-token verification, OAuth2.1 code signing/PKCE/redirect-URI allowlisting (RFC 7636 test vector included), FatSecret OAuth2 Client Credentials token fetch/cache/refresh (`lib/fatsecret/appAuth.test.ts`), OAuth1 HMAC-SHA1 signing cross-checked against an independent reimplementation (`lib/fatsecret/oauth1.test.ts`), and every `lib/fatsecret/*.ts` response-shape normalization (single-object-vs-array, numeric-string-vs-number, empty-response quirks).
 - **Integration** (`test/integration/*.test.ts`): the real `app/api/mcp/route.ts` handler wired to the real `lib/fatsecret/*` modules with only `fetch` mocked, covering both the OAuth2 (Signed Request) and OAuth1 (Signed & Delegated) tool paths, and confirm-gating on every write tool; the real `/api/oauth/authorize`/`/api/oauth/token` routes; the `.well-known` OAuth metadata routes.
-- **E2E** (`test/e2e/*.e2e.test.mjs`): boots the production build and asserts over real HTTP — health check, 401 on bad/missing auth, `tools/list` returns all 17 tools, OAuth discovery metadata, and a full authorization-code + PKCE round trip. Doesn't exercise real FatSecret data (CI has no real credentials by design).
+- **E2E** (`test/e2e/*.e2e.test.mjs`): boots the production build and asserts over real HTTP — health check, 401 on bad/missing auth, `tools/list` returns all 20 tools, OAuth discovery metadata, and a full authorization-code + PKCE round trip. Doesn't exercise real FatSecret data (CI has no real credentials by design).
 
 ### Build performance
 
@@ -274,6 +277,7 @@ CI never touches real FatSecret data, and — per "What's unverified" above — 
 | `FIXIE_URL` | Optional. Fixed-IP HTTP proxy URL (`http://fixie:<password>@<host>:<port>`) for the OAuth2 token fetch and every Signed Request call — required on Vercel, since it has no fixed outbound IP by default. See "Fixed outbound IP for Vercel" above. Leave unset for local development. |
 | `FATSECRET_CONSUMER_KEY` / `FATSECRET_CONSUMER_SECRET` | OAuth 1.0 Consumer Key/Secret — signs both the one-time setup script and every Signed & Delegated call |
 | `FATSECRET_ACCESS_TOKEN` / `FATSECRET_ACCESS_TOKEN_SECRET` | OAuth 1.0 access token/secret for *your* FatSecret account — obtained via `npm run fatsecret:oauth-setup` (Phase 3) |
+| `USDA_API_KEY` | Optional. Free key for the two USDA tools — https://fdc.nal.usda.gov/api-key-signup.html |
 | `MCP_BEARER_TOKEN` | Shared secret this server requires on every request, and the access_token our OAuth flow issues |
 | `OAUTH_CLIENT_ID` / `OAUTH_CLIENT_SECRET` | Credentials for this server's own minimal OAuth authorization server |
 | `OAUTH_ALLOWED_REDIRECT_HOSTS` | Optional. Comma-separated allowlist for `/api/oauth/authorize`'s `redirect_uri`. Defaults to `claude.ai,claude.com` |
@@ -298,7 +302,7 @@ Custom connectors can only be **added** from claude.ai (web) or the desktop app 
 2. Name: `FatSecret`. URL: `https://<your-deployment>/api/mcp`.
 3. If your account has the "Request headers" beta: add `Authorization: Bearer <MCP_BEARER_TOKEN>` there and skip to step 5.
 4. Otherwise, open Advanced settings and fill in **OAuth Client ID** / **OAuth Client Secret** with the `OAUTH_CLIENT_ID` / `OAUTH_CLIENT_SECRET` values set in Vercel. Claude will discover the `/authorize` and `/token` endpoints automatically via this server's `.well-known` metadata.
-5. Save. Claude should list the 17 tools above.
+5. Save. Claude should list the 20 tools above.
 
 Try asking: "バナナのカロリーを教えて" (tell me a banana's calories), or "今日の朝食にバナナを1本記録して" (log a banana for breakfast today — once Phase 3/4 are set up and verified).
 

@@ -21,6 +21,7 @@ import { getWeightHistory, updateWeight } from "@/lib/fatsecret/weight";
 import { getExerciseDiary, createExerciseEntry } from "@/lib/fatsecret/exercise";
 import { getProfile } from "@/lib/fatsecret/profile";
 import { sendTelegramMessage } from "@/lib/telegram";
+import { searchUsdaFoods, getUsdaFood } from "@/lib/usda";
 
 export const maxDuration = 30;
 
@@ -351,6 +352,41 @@ const handler = createMcpHandler(
       async ({ recipient, text }) => {
         const result = await sendTelegramMessage(recipient, text);
         return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      }
+    );
+
+    // --- USDA FoodData Central: reference nutrient values, read-only.
+
+    server.registerTool(
+      "search_usda_foods",
+      {
+        title: "Search USDA FoodData Central",
+        description:
+          "Search USDA's generic (non-branded) food database by English name. Returns fdcId and description; pass an fdcId to get_usda_food for nutrient values.",
+        inputSchema: z.object({
+          query: z.string().min(1).describe("Food name in English, e.g. 'egg whole hard-boiled'"),
+          maxResults: z.number().int().min(1).max(25).optional().describe("Default 10"),
+        }),
+      },
+      async ({ query, maxResults }) => {
+        const results = await searchUsdaFoods(query, maxResults);
+        return { content: [{ type: "text", text: JSON.stringify(results) }] };
+      }
+    );
+
+    server.registerTool(
+      "get_usda_food",
+      {
+        title: "Get USDA nutrient values",
+        description:
+          "All nutrients USDA lists for one food, per 100 g. A nutrient that is absent from the list is unknown, not zero.",
+        inputSchema: z.object({
+          fdcId: z.number().int().positive().describe("fdcId from search_usda_foods"),
+        }),
+      },
+      async ({ fdcId }) => {
+        const food = await getUsdaFood(fdcId);
+        return { content: [{ type: "text", text: JSON.stringify(food) }] };
       }
     );
   },

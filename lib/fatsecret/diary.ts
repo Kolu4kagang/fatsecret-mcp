@@ -46,7 +46,8 @@ interface RawFoodEntriesGetResponse {
 }
 
 function toFoodEntry(e: RawFoodEntry) {
-  const num = (v: string | undefined) => (v === undefined ? null : Number(v));
+  const num = (v: string | undefined) =>
+    v === undefined || v === "" ? null : Number(v);
   return {
     foodEntryId: e.food_entry_id,
     name: e.food_entry_name,
@@ -69,10 +70,12 @@ function toFoodEntry(e: RawFoodEntry) {
     potassiumMg: num(e.potassium),
     fiberG: num(e.fiber),
     sugarG: num(e.sugar),
-    vitaminAMcg: num(e.vitamin_a),
-    vitaminCMg: num(e.vitamin_c),
-    calciumMg: num(e.calcium),
-    ironMg: num(e.iron),
+    // food_entries.get reports these four as percent of daily value, not
+    // as a mass, so they are passed through unconverted.
+    vitaminAPercentDv: num(e.vitamin_a),
+    vitaminCPercentDv: num(e.vitamin_c),
+    calciumPercentDv: num(e.calcium),
+    ironPercentDv: num(e.iron),
   };
 }
 

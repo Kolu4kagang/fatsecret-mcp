@@ -140,7 +140,7 @@ const handler = createMcpHandler(
       "get_food_diary",
       {
         title: "Get FatSecret food diary for a date",
-        description: "List the user's logged food diary entries for a given date (default: today).",
+        description: "List the user's logged food diary entries for a given date (default: today). Units are in the field names: G = grams, Mg = milligrams, PercentDv = percent of daily value (not a mass). A null nutrient means unknown, not zero: do not count it as 0, and treat a daily total that includes nulls as a lower bound.",
         inputSchema: z.object({ date: dateSchema }),
       },
       async ({ date }) => {

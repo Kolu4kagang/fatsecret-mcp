@@ -25,6 +25,18 @@ interface RawFoodEntry {
   carbohydrate?: string;
   protein?: string;
   fat?: string;
+  saturated_fat?: string;
+  polyunsaturated_fat?: string;
+  monounsaturated_fat?: string;
+  cholesterol?: string;
+  sodium?: string;
+  potassium?: string;
+  fiber?: string;
+  sugar?: string;
+  vitamin_a?: string;
+  vitamin_c?: string;
+  calcium?: string;
+  iron?: string;
 }
 
 interface RawFoodEntriesGetResponse {
@@ -47,6 +59,20 @@ function toFoodEntry(e: RawFoodEntry) {
     carbohydrateG: num(e.carbohydrate),
     proteinG: num(e.protein),
     fatG: num(e.fat),
+    // Absent when the food itself has no value (common for user-created
+    // foods): null means unknown, not zero.
+    saturatedFatG: num(e.saturated_fat),
+    polyunsaturatedFatG: num(e.polyunsaturated_fat),
+    monounsaturatedFatG: num(e.monounsaturated_fat),
+    cholesterolMg: num(e.cholesterol),
+    sodiumMg: num(e.sodium),
+    potassiumMg: num(e.potassium),
+    fiberG: num(e.fiber),
+    sugarG: num(e.sugar),
+    vitaminAMcg: num(e.vitamin_a),
+    vitaminCMg: num(e.vitamin_c),
+    calciumMg: num(e.calcium),
+    ironMg: num(e.iron),
   };
 }
 

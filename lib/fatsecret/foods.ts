@@ -95,6 +95,7 @@ interface RawServing {
   potassium?: string;
   fiber?: string;
   sugar?: string;
+  added_sugars?: string;
   vitamin_a?: string;
   vitamin_c?: string;
   calcium?: string;
@@ -136,6 +137,7 @@ function toServing(s: RawServing) {
     potassiumMg: num(s.potassium),
     fiberG: num(s.fiber),
     sugarG: num(s.sugar),
+    addedSugarG: num(s.added_sugars),
   };
 }
 

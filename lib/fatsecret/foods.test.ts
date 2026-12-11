@@ -176,6 +176,7 @@ describe("getFoodDetail", () => {
         potassiumMg: null,
         fiberG: null,
         sugarG: null,
+        addedSugarG: null,
       },
     ]);
   });

@@ -145,8 +145,26 @@ export async function fatsecretDelegatedRequest<T>(
   method: string,
   params: Record<string, string | number | undefined>
 ): Promise<T> {
-  const credentials = delegatedCredentials();
+  return signedPost<T>(method, params, delegatedCredentials());
+}
 
+/**
+ * Calls a method that needs no user (foods.search, food.get, ...) signed with
+ * the consumer key/secret only. Fallback for servers without OAuth 2.0
+ * credentials (see lib/fatsecret/appAuth.ts).
+ */
+export async function fatsecretConsumerRequest<T>(
+  method: string,
+  params: Record<string, string | number | undefined>
+): Promise<T> {
+  return signedPost<T>(method, params, consumerCredentials());
+}
+
+async function signedPost<T>(
+  method: string,
+  params: Record<string, string | number | undefined>,
+  credentials: OAuth1Credentials
+): Promise<T> {
   const bodyParams: Record<string, string> = { method, format: "json" };
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined) bodyParams[key] = String(value);

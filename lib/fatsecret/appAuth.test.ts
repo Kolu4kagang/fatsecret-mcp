@@ -324,3 +324,27 @@ describe("network-level fetch error diagnostics", () => {
     await expect(getAppAccessToken()).rejects.toThrow(/FatSecret OAuth2 token request failed 401/);
   });
 });
+
+describe("fatsecretAppRequest without OAuth 2.0 credentials", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("signs the request with the OAuth 1.0 consumer key", async () => {
+    vi.stubEnv("FATSECRET_CLIENT_ID", "");
+    vi.stubEnv("FATSECRET_CLIENT_SECRET", "");
+    vi.stubEnv("FATSECRET_CONSUMER_KEY", "test-key");
+    vi.stubEnv("FATSECRET_CONSUMER_SECRET", "test-secret");
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{"ok":true}'));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(fatsecretAppRequest("foods.search", {})).resolves.toEqual({ ok: true });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const body = new URLSearchParams(fetchMock.mock.calls[0][1].body);
+    expect(body.get("oauth_consumer_key")).toBe("test-key");
+    expect(body.get("oauth_signature")).toBeTruthy();
+    expect(body.has("oauth_token")).toBe(false);
+  });
+});

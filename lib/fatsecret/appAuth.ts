@@ -40,6 +40,7 @@
 // dispatcher and fetch are then guaranteed to be the exact same module
 // instance, regardless of version.
 import { ProxyAgent, fetch as undiciFetch } from "undici";
+import { fatsecretConsumerRequest } from "./oauth1";
 
 const TOKEN_URL = "https://oauth.fatsecret.com/connect/token";
 
@@ -175,6 +176,16 @@ function clientCredentials(): { clientId: string; clientSecret: string } {
   return { clientId, clientSecret };
 }
 
+// True when OAuth 2.0 credentials are absent but the OAuth 1.0 consumer pair
+// (already used for the diary) is present.
+function needsConsumerFallback(): boolean {
+  const { env } = process;
+  const hasOAuth2 = env.FATSECRET_CLIENT_ID && env.FATSECRET_CLIENT_SECRET;
+  return Boolean(
+    !hasOAuth2 && env.FATSECRET_CONSUMER_KEY && env.FATSECRET_CONSUMER_SECRET
+  );
+}
+
 function defaultScope(): string {
   // Space-delimited. "basic" covers foods/recipes search+detail. Add
   // "barcode" (find_food_by_barcode) or "premier" via
@@ -249,6 +260,9 @@ export async function fatsecretAppRequest<T>(
   params: Record<string, string | number | undefined>,
   scope?: string
 ): Promise<T> {
+  if (needsConsumerFallback()) {
+    return fatsecretConsumerRequest<T>(method, params);
+  }
   const token = await getAppAccessToken(scope);
 
   const body = new URLSearchParams({ method, format: "json" });

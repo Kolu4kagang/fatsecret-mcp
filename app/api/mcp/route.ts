@@ -343,14 +343,21 @@ const handler = createMcpHandler(
       {
         title: "Send a Telegram notification",
         description:
-          "Send a plain-text Telegram message from the household bot to one of the preconfigured recipients. Use only when the user, or a scheduled task the user set up, asks for a notification to be sent.",
+          "Send a plain-text Telegram message from the household bot to one of the preconfigured recipients. Pass link to make the first line a tappable title. Use only when the user, or a scheduled task the user set up, asks for a notification to be sent.",
         inputSchema: z.object({
           recipient: z.enum(["tim", "wife"]).describe("Who receives the message"),
           text: z.string().min(1).max(4096).describe("Plain-text message"),
+          link: z
+            .object({
+              title: z.string().min(1).max(100).describe("First line of the message, shown as a link"),
+              url: z.url({ protocol: /^https$/ }).describe("https address the title opens"),
+            })
+            .optional()
+            .describe("Optional tappable title placed above the text"),
         }),
       },
-      async ({ recipient, text }) => {
-        const result = await sendTelegramMessage(recipient, text);
+      async ({ recipient, text, link }) => {
+        const result = await sendTelegramMessage(recipient, text, link);
         return { content: [{ type: "text", text: JSON.stringify(result) }] };
       }
     );

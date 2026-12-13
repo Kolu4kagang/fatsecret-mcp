@@ -73,7 +73,7 @@ This is intentionally a simple "alert on every failure" design, not threshold/ra
 | `delete_food_diary_entry` | write | OAuth1 (user) | Delete a diary entry |
 | `update_weight` | write | OAuth1 (user) | Log/update a weight entry — possibly Premier-only |
 | `create_exercise_entry` | write | OAuth1 (user) | Log an exercise entry |
-| `send_telegram_message` | send | `TELEGRAM_BOT_TOKEN` + chat IDs | Send a plain-text Telegram message, with an optional link title, to a preconfigured recipient (no `confirm` step) |
+| `send_telegram_message` | send | `TELEGRAM_BOT_TOKEN` + chat IDs | Send a plain-text Telegram message, with an optional link title and link button, to a preconfigured recipient (no `confirm` step) |
 | `search_usda_foods` | read | `USDA_API_KEY` | Search USDA FoodData Central generic foods — not yet verified live |
 | `get_usda_food` | read | `USDA_API_KEY` | Nutrient values per 100 g for one food — not yet verified live |
 

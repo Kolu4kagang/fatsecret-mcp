@@ -23,6 +23,13 @@ export const telegramTitleLinkSchema = z.object({
 
 export type TelegramTitleLink = z.infer<typeof telegramTitleLinkSchema>;
 
+export const telegramButtonSchema = z.object({
+  text: z.string().trim().min(1).max(64).describe("Button label"),
+  url: z.url({ protocol: /^https$/ }).describe("https address the button opens"),
+});
+
+export type TelegramButton = z.infer<typeof telegramButtonSchema>;
+
 // A link title becomes the first line of the message. It is marked up with an
 // entity instead of parse_mode, so the text never needs escaping.
 function buildMessage(text: string, link?: TelegramTitleLink) {
@@ -41,14 +48,17 @@ function buildMessage(text: string, link?: TelegramTitleLink) {
 
 // Messages can only go to chat ids configured on the server; the caller picks
 // a name, never a raw chat id.
-export async function sendTelegramMessage(recipient: TelegramRecipient, text: string, link?: TelegramTitleLink) {
+export async function sendTelegramMessage(recipient: TelegramRecipient, text: string, link?: TelegramTitleLink, button?: TelegramButton) {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env[CHAT_ID_ENV[recipient]]?.trim();
   if (!token || !chatId) {
     throw new Error(`Telegram is not configured: set TELEGRAM_BOT_TOKEN and ${CHAT_ID_ENV[recipient]}.`);
   }
 
-  const message = buildMessage(text, link);
+  const message = {
+    ...buildMessage(text, link),
+    ...(button && { reply_markup: { inline_keyboard: [[{ text: button.text, url: button.url }]] } }),
+  };
 
   let response: Response;
   try {

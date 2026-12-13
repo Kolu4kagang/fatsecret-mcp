@@ -30,6 +30,19 @@ describe("sendTelegramMessage", () => {
     });
   });
 
+  it("adds a link button under the message", async () => {
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "t");
+    vi.stubEnv("TELEGRAM_CHAT_ID_TIM", "42");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true })));
+    vi.stubGlobal("fetch", fetchMock);
+    await sendTelegramMessage("tim", "hi", undefined, { text: "Отчёт", url: "https://example.com/r" });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      chat_id: "42",
+      text: "hi",
+      reply_markup: { inline_keyboard: [[{ text: "Отчёт", url: "https://example.com/r" }]] },
+    });
+  });
+
   it("counts the title towards the message limit", async () => {
     vi.stubEnv("TELEGRAM_BOT_TOKEN", "t");
     vi.stubEnv("TELEGRAM_CHAT_ID_TIM", "42");

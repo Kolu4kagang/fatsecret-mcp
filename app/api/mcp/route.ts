@@ -20,7 +20,7 @@ import {
 import { getWeightHistory, updateWeight } from "@/lib/fatsecret/weight";
 import { getExerciseDiary, createExerciseEntry } from "@/lib/fatsecret/exercise";
 import { getProfile } from "@/lib/fatsecret/profile";
-import { sendTelegramMessage, telegramTitleLinkSchema } from "@/lib/telegram";
+import { sendTelegramMessage, telegramButtonSchema, telegramTitleLinkSchema } from "@/lib/telegram";
 import { searchUsdaFoods, getUsdaFood } from "@/lib/usda";
 
 export const maxDuration = 30;
@@ -343,17 +343,18 @@ const handler = createMcpHandler(
       {
         title: "Send a Telegram notification",
         description:
-          "Send a plain-text Telegram message from the household bot to one of the preconfigured recipients. Pass link to make the first line a tappable title. Use only when the user, or a scheduled task the user set up, asks for a notification to be sent.",
+          "Send a plain-text Telegram message from the household bot to one of the preconfigured recipients. Pass link to make the first line a tappable title, and button to add a link button under the message. Use only when the user, or a scheduled task the user set up, asks for a notification to be sent.",
         inputSchema: z.object({
           recipient: z.enum(["tim", "wife"]).describe("Who receives the message"),
           text: z.string().min(1).max(4096).describe("Plain-text message"),
           link: telegramTitleLinkSchema
             .optional()
             .describe("Optional tappable title placed above the text"),
+          button: telegramButtonSchema.optional().describe("Optional link button under the message"),
         }),
       },
-      async ({ recipient, text, link }) => {
-        const result = await sendTelegramMessage(recipient, text, link);
+      async ({ recipient, text, link, button }) => {
+        const result = await sendTelegramMessage(recipient, text, link, button);
         return { content: [{ type: "text", text: JSON.stringify(result) }] };
       }
     );

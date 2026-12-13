@@ -20,7 +20,7 @@ import {
 import { getWeightHistory, updateWeight } from "@/lib/fatsecret/weight";
 import { getExerciseDiary, createExerciseEntry } from "@/lib/fatsecret/exercise";
 import { getProfile } from "@/lib/fatsecret/profile";
-import { sendTelegramMessage } from "@/lib/telegram";
+import { sendTelegramMessage, telegramTitleLinkSchema } from "@/lib/telegram";
 import { searchUsdaFoods, getUsdaFood } from "@/lib/usda";
 
 export const maxDuration = 30;
@@ -347,11 +347,7 @@ const handler = createMcpHandler(
         inputSchema: z.object({
           recipient: z.enum(["tim", "wife"]).describe("Who receives the message"),
           text: z.string().min(1).max(4096).describe("Plain-text message"),
-          link: z
-            .object({
-              title: z.string().min(1).max(100).describe("First line of the message, shown as a link"),
-              url: z.url({ protocol: /^https$/ }).describe("https address the title opens"),
-            })
+          link: telegramTitleLinkSchema
             .optional()
             .describe("Optional tappable title placed above the text"),
         }),

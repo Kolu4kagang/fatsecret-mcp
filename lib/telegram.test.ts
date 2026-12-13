@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { sendTelegramMessage } from "./telegram";
+import { sendTelegramMessage, telegramTitleLinkSchema } from "./telegram";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -28,6 +28,26 @@ describe("sendTelegramMessage", () => {
       entities: [{ type: "text_link", offset: 0, length: 8, url: "https://example.com/r" }],
       link_preview_options: { is_disabled: true },
     });
+  });
+
+  it("counts the title towards the message limit", async () => {
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "t");
+    vi.stubEnv("TELEGRAM_CHAT_ID_TIM", "42");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true })));
+    vi.stubGlobal("fetch", fetchMock);
+    const link = { title: "Report", url: "https://example.com/r" };
+    const room = 4096 - link.title.length - 2;
+    await expect(sendTelegramMessage("tim", "a".repeat(room), link)).resolves.toMatchObject({ sent: true });
+    await expect(sendTelegramMessage("tim", "a".repeat(room + 1), link)).rejects.toThrow(`at most ${room} characters`);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts only a non-blank single-line title", () => {
+    const url = "https://example.com/r";
+    expect(telegramTitleLinkSchema.parse({ title: "  Report ", url }).title).toBe("Report");
+    for (const title of ["   ", "a\nb", "a\rb"]) {
+      expect(telegramTitleLinkSchema.safeParse({ title, url }).success).toBe(false);
+    }
   });
 
   it("fails clearly when not configured", async () => {

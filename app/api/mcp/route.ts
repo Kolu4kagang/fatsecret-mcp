@@ -10,6 +10,7 @@ import {
 } from "@/lib/fatsecret/foods";
 import {
   getFoodDiary,
+  toDiaryLines,
   getFavoriteFoods,
   getMostEatenFoods,
   getRecentlyEatenFoods,
@@ -141,11 +142,20 @@ const handler = createMcpHandler(
       "get_food_diary",
       {
         title: "Get FatSecret food diary for a date",
-        description: "List the user's logged food diary entries for a given date (default: today). Units are in the field names: G = grams, Mg = milligrams, PercentDv = percent of daily value (not a mass). A null nutrient means unknown, not zero: do not count it as 0, and treat a daily total that includes nulls as a lower bound.",
-        inputSchema: z.object({ date: dateSchema }),
+        description: "List the user's logged food diary entries for a given date (default: today). Units are in the field names: G = grams, Mg = milligrams, PercentDv = percent of daily value (not a mass). A null nutrient means unknown, not zero: do not count it as 0, and treat a daily total that includes nulls as a lower bound. format \"lines\" returns a compact form instead: {meals, lines}, one line per entry as name|units|kcal|protein|fat|carbs|fiber|sugar|sodium, an empty field meaning unknown.",
+        inputSchema: z.object({
+          date: dateSchema,
+          format: z
+            .enum(["full", "lines"])
+            .optional()
+            .describe("full (default): every field as JSON. lines: compact pipe-separated lines for reports."),
+        }),
       },
-      async ({ date }) => {
+      async ({ date, format }) => {
         const diary = await getFoodDiary(date);
+        if (format === "lines") {
+          return { content: [{ type: "text", text: JSON.stringify(toDiaryLines(diary.entries)) }] };
+        }
         return { content: [{ type: "text", text: JSON.stringify(diary, null, 2) }] };
       }
     );

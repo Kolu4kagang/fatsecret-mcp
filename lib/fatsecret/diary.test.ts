@@ -7,6 +7,7 @@ import {
   createFoodDiaryEntry,
   updateFoodDiaryEntry,
   deleteFoodDiaryEntry,
+  toDiaryLines,
 } from "./diary";
 
 const ORIGINAL_ENV = { ...process.env };
@@ -287,5 +288,37 @@ describe("createFoodDiaryEntry / updateFoodDiaryEntry / deleteFoodDiaryEntry", (
       return new Response(JSON.stringify({}), { status: 200 });
     });
     expect(await deleteFoodDiaryEntry("5555")).toEqual({ deleted: true, foodEntryId: "5555" });
+  });
+});
+
+describe("toDiaryLines", () => {
+  it("formats one pipe-separated line per entry, empty for unknown, and counts meals", async () => {
+    stubApi(() =>
+      new Response(
+        JSON.stringify({
+          food_entries: {
+            food_entry: [
+              { food_entry_id: "1", food_entry_name: "Egg | boiled", food_id: "1", serving_id: "1", number_of_units: "2.000", meal: "breakfast", date_int: "1", calories: "155", protein: "12.6", fat: "10.6", carbohydrate: "1.1", sodium: "124" },
+              { food_entry_id: "2", food_entry_name: "Espresso", food_id: "2", serving_id: "2", number_of_units: "1.000", meal: "breakfast", date_int: "1", calories: "2" },
+              { food_entry_id: "3", food_entry_name: "Rice", food_id: "3", serving_id: "3", number_of_units: "1.5", meal: "lunch", date_int: "1", calories: "200", protein: "4", fat: "0.4", carbohydrate: "45", fiber: "0.6", sugar: "0" },
+            ],
+          },
+        }),
+        { status: 200 }
+      )
+    );
+    const { entries } = await getFoodDiary("2026-12-13");
+    expect(toDiaryLines(entries)).toEqual({
+      meals: 2,
+      lines: [
+        "Egg boiled|2|155|12.6|10.6|1.1|||124",
+        "Espresso|1|2||||||",
+        "Rice|1.5|200|4|0.4|45|0.6|0|",
+      ],
+    });
+  });
+
+  it("returns no lines for an empty day", () => {
+    expect(toDiaryLines([])).toEqual({ meals: 0, lines: [] });
   });
 });

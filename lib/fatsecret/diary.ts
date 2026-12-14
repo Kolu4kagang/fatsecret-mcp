@@ -88,6 +88,33 @@ export async function getFoodDiary(date?: string) {
   return { entries: asArray(data.food_entries.food_entry).map(toFoodEntry) };
 }
 
+// Compact form for scheduled reports: one line per entry,
+// "name|units|kcal|protein|fat|carbs|fiber|sugar|sodium", unknown values
+// left empty (unknown, not zero). Cuts the tool result to a fraction of the
+// JSON and spares the model from transcribing it by hand.
+type FoodEntry = ReturnType<typeof toFoodEntry>;
+
+export function toDiaryLines(entries: FoodEntry[]) {
+  const v = (n: number | null) => (n === null || Number.isNaN(n) ? "" : String(n));
+  const clean = (s: string) => s.replace(/\s*[|\r\n]+\s*/g, " ").trim();
+  return {
+    meals: new Set(entries.map((e) => e.meal)).size,
+    lines: entries.map((e) =>
+      [
+        clean(e.name),
+        v(e.numberOfUnits),
+        v(e.calories),
+        v(e.proteinG),
+        v(e.fatG),
+        v(e.carbohydrateG),
+        v(e.fiberG),
+        v(e.sugarG),
+        v(e.sodiumMg),
+      ].join("|")
+    ),
+  };
+}
+
 // --- foods.get_favorites / get_most_eaten / get_recently_eaten ---------
 
 interface RawCompactFoodsResponse {
